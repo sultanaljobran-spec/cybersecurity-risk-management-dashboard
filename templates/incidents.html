@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="page-header">
+    <div><p class="eyebrow">Incident Response Governance</p><h1>Incident Register</h1></div>
+    <a class="button primary" href="{{ url_for('dashboard') }}">Executive Dashboard</a>
+</header>
+
+<section class="summary-grid">
+    <article class="summary-card"><span>Total Incidents</span><strong>{{ summary.total }}</strong></article>
+    <article class="summary-card"><span>Open / Investigating</span><strong>{{ summary.open }}</strong></article>
+    <article class="summary-card"><span>High Severity</span><strong>{{ summary.high }}</strong></article>
+    <article class="summary-card"><span>Resolved / Closed</span><strong>{{ summary.resolved }}</strong></article>
+</section>
+
+<form class="filters" method="get">
+    <input name="q" value="{{ query }}" placeholder="Search incidents, linked risks, owners">
+    <select name="severity">
+        <option value="">All severities</option>
+        {% for v in ['Low','Medium','High','Critical'] %}<option {{ 'selected' if request.args.get('severity')==v }}>{{ v }}</option>{% endfor %}
+    </select>
+    <select name="status">
+        <option value="">All statuses</option>
+        {% for v in ['Open','Investigating','Resolved','Closed'] %}<option {{ 'selected' if request.args.get('status')==v }}>{{ v }}</option>{% endfor %}
+    </select>
+    <button class="button">Filter</button>
+</form>
+
+<section class="panel">
+    <div class="panel-head"><h2>Incident Register</h2><span>Linked to risk ownership</span></div>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Incident</th><th>Severity</th><th>Status</th><th>Linked Risk</th><th>Incident Owner</th><th>Date</th></tr></thead>
+            <tbody>
+                {% for incident in incidents %}
+                <tr>
+                    <td><strong>{{ incident.incident_title }}</strong><small>ID {{ incident.incident_id }}</small></td>
+                    <td><span class="badge {{ incident.severity|lower }}">{{ incident.severity }}</span></td>
+                    <td><span class="badge {{ incident.status|lower }}">{{ incident.status }}</span></td>
+                    <td>{{ incident.risk_title }}</td>
+                    <td>{{ incident.incident_owner }}</td>
+                    <td>{{ incident.incident_date }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

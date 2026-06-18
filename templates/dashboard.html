@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="page-header">
+    <div>
+        <p class="eyebrow">Executive Overview</p>
+        <h2 class="section-title">Security Posture at a Glance</h2>
+    </div>
+    <div class="header-metrics">
+        <span>Defensive governance scope</span>
+        <strong>Risk | Controls | Compliance | Continuity</strong>
+    </div>
+</header>
+
+<section class="kpi-grid" id="kpiGrid"></section>
+
+<div class="section-bar">
+    <div><p class="eyebrow">Risk Analytics</p><h2>Likelihood, Impact, Severity, and Exposure</h2></div>
+</div>
+<section class="dashboard-grid">
+    <div class="panel heatmap-panel span-7"><div class="panel-head"><h2>Risk Heatmap</h2><span>Likelihood x Impact</span></div><div id="heatmap" class="heatmap"></div></div>
+    <div class="panel span-5"><div class="panel-head"><h2>Risk Severity Distribution</h2><span>Inherent score bands</span></div><canvas id="severityChart"></canvas></div>
+    <div class="panel span-4"><div class="panel-head"><h2>Risks by Department</h2><span>Business ownership</span></div><canvas id="departmentChart"></canvas></div>
+    <div class="panel span-4"><div class="panel-head"><h2>Risks by Category</h2><span>Control domains</span></div><canvas id="categoryChart"></canvas></div>
+    <div class="panel span-4"><div class="panel-head"><h2>Risk Status Breakdown</h2><span>Register lifecycle</span></div><canvas id="statusChart"></canvas></div>
+</section>
+
+<div class="section-bar">
+    <div><p class="eyebrow">Governance & Compliance</p><h2>Control Posture and Framework Alignment</h2></div>
+</div>
+<section class="dashboard-grid">
+    <div class="panel span-4"><div class="panel-head"><h2>Control Effectiveness</h2><span>Implemented controls</span></div><canvas id="controlChart"></canvas></div>
+    <div class="panel span-4"><div class="panel-head"><h2>Mitigation Progress</h2><span>Average action completion</span></div><canvas id="mitigationChart"></canvas></div>
+    <div class="panel span-4"><div class="panel-head"><h2>Compliance by Framework</h2><span>Mapped requirement status</span></div><canvas id="complianceChart"></canvas></div>
+</section>
+
+<div class="section-bar">
+    <div><p class="eyebrow">Operational Risk Tracking</p><h2>Actionable Registers</h2></div>
+</div>
+<section class="table-grid">
+    <div class="panel"><div class="panel-head"><h2>Critical Risk Register</h2><span>Board attention</span></div><div class="table-wrap"><table id="criticalRisks"></table></div></div>
+    <div class="panel"><div class="panel-head"><h2>Open Mitigation Actions</h2><span>Execution tracking</span></div><div class="table-wrap"><table id="openMitigations"></table></div></div>
+    <div class="panel"><div class="panel-head"><h2>Top Critical Assets</h2><span>Exposure concentration</span></div><div class="table-wrap"><table id="topAssets"></table></div></div>
+    <div class="panel"><div class="panel-head"><h2>Recent Incidents</h2><span>Linked risk events</span></div><div class="table-wrap"><table id="recentIncidents"></table></div></div>
+    <div class="panel span-all"><div class="panel-head"><h2>Compliance Gaps</h2><span>Partial and non-compliant mappings</span></div><div class="table-wrap"><table id="complianceGaps"></table></div></div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='dashboard.js') }}"></script>
+{% endblock %}

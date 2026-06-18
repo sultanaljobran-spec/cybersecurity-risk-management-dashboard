@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="page-header"><div><p class="eyebrow">Asset Inventory</p><h1>Business and Technology Assets</h1></div><button class="button primary" onclick="toggleForm('assetForm')">Add Asset</button></header>
+<form class="filters" method="get">
+    <input name="q" value="{{ request.args.get('q','') }}" placeholder="Search assets">
+    <select name="asset_type"><option value="">All types</option>{% for v in ['Application','Database','Server','Network Device','Endpoint','Cloud Service','Business Process'] %}<option {{ 'selected' if request.args.get('asset_type')==v }}>{{ v }}</option>{% endfor %}</select>
+    <select name="criticality"><option value="">All criticality</option>{% for v in ['Low','Medium','High','Critical'] %}<option {{ 'selected' if request.args.get('criticality')==v }}>{{ v }}</option>{% endfor %}</select>
+    <select name="department_id"><option value="">All departments</option>{% for d in departments %}<option value="{{ d.department_id }}" {{ 'selected' if request.args.get('department_id')==d.department_id|string }}>{{ d.department_name }}</option>{% endfor %}</select>
+    <button class="button">Filter</button>
+</form>
+<section id="assetForm" class="panel form-panel hidden">
+    <h2>Add Asset</h2><form method="post" class="form-grid">
+        <input name="asset_name" placeholder="Asset name" required>
+        <select name="asset_type">{% for v in ['Application','Database','Server','Network Device','Endpoint','Cloud Service','Business Process'] %}<option>{{ v }}</option>{% endfor %}</select>
+        <select name="department_id">{% for d in departments %}<option value="{{ d.department_id }}">{{ d.department_name }}</option>{% endfor %}</select>
+        <select name="criticality">{% for v in ['Low','Medium','High','Critical'] %}<option>{{ v }}</option>{% endfor %}</select>
+        <select name="data_classification">{% for v in ['Public','Internal','Confidential','Restricted'] %}<option>{{ v }}</option>{% endfor %}</select>
+        <select name="status">{% for v in ['Active','Retired'] %}<option>{{ v }}</option>{% endfor %}</select>
+        <button class="button primary">Save Asset</button>
+    </form></section>
+<section class="panel"><div class="table-wrap"><table><thead><tr><th>Asset</th><th>Type</th><th>Department</th><th>Criticality</th><th>Classification</th><th>Status</th><th>Risks</th><th>Actions</th></tr></thead>
+<tbody>{% for a in assets %}<tr><td><strong>{{ a.asset_name }}</strong><small>{{ a.data_classification }} data</small></td><td>{{ a.asset_type }}</td><td>{{ a.department_name }}</td><td><div class="asset-criticality"><span class="asset-dot {{ a.criticality|lower }}"></span><span class="badge {{ a.criticality|lower }}">{{ a.criticality }}</span></div></td><td>{{ a.data_classification }}</td><td><span class="badge status">{{ a.status }}</span></td><td><span class="score-chip">{{ a.linked_risks }}</span></td><td class="row-actions"><details><summary>Edit</summary><form method="post" action="{{ url_for('edit_asset', asset_id=a.asset_id) }}" class="mini-form"><input name="asset_name" value="{{ a.asset_name }}" required><select name="asset_type">{% for v in ['Application','Database','Server','Network Device','Endpoint','Cloud Service','Business Process'] %}<option {{ 'selected' if a.asset_type==v }}>{{ v }}</option>{% endfor %}</select><select name="department_id">{% for d in departments %}<option value="{{ d.department_id }}" {{ 'selected' if d.department_id==a.department_id }}>{{ d.department_name }}</option>{% endfor %}</select><select name="criticality">{% for v in ['Low','Medium','High','Critical'] %}<option {{ 'selected' if a.criticality==v }}>{{ v }}</option>{% endfor %}</select><select name="data_classification">{% for v in ['Public','Internal','Confidential','Restricted'] %}<option {{ 'selected' if a.data_classification==v }}>{{ v }}</option>{% endfor %}</select><select name="status">{% for v in ['Active','Retired'] %}<option {{ 'selected' if a.status==v }}>{{ v }}</option>{% endfor %}</select><button class="button primary">Update</button></form></details><form method="post" action="{{ url_for('delete_asset', asset_id=a.asset_id) }}"><button class="icon-danger" title="Delete">Remove</button></form></td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}
+{% block scripts %}<script>function toggleForm(id){document.getElementById(id).classList.toggle('hidden')}</script>{% endblock %}

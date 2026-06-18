@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="page-header"><div><p class="eyebrow">Reports</p><h1>Reports & Risk Analytics Center</h1></div></header>
+<section class="report-grid">
+    {% for report in report_cards %}
+    <article class="panel report-card">
+        <div class="panel-head">
+            <h2>{{ report.title }}</h2>
+            <span>Executive dataset</span>
+        </div>
+        <p>{{ report.description }}</p>
+        <div class="report-meta">
+            <div><span>Records</span><strong>{{ report.count }}</strong></div>
+            <div><span>Generated</span><strong>{{ report.date }}</strong></div>
+        </div>
+        <div class="actions">
+            <a class="button" href="{{ url_for('export_report_csv', report_name=report.slug) }}">CSV</a>
+            <a class="button primary" href="{{ url_for('export_report_xlsx', report_name=report.slug) }}">Excel</a>
+        </div>
+    </article>
+    {% endfor %}
+</section>
+{% endblock %}

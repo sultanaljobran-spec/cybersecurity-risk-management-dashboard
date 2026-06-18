@@ -1,0 +1,14 @@
+venv/
+__pycache__/
+**/__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.env
+*.db
+*.sqlite
+*.sqlite3
+output/*.xlsx
+output/*.csv
+.edge-screenshot-profile/
+.chrome-shot-*/

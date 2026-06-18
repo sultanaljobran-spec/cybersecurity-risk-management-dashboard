@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="page-header"><div><p class="eyebrow">Governance and Compliance</p><h1>Compliance Framework Mapping</h1></div><a class="button primary" href="{{ url_for('export_report_xlsx', report_name='compliance-status') }}">Export XLSX</a></header>
+<section class="dashboard-grid">
+    <div class="panel span-4">
+        <div class="panel-head"><h2>Compliance Score</h2><span>Mapped control coverage</span></div>
+        <div class="coverage-ring" style="--score: {{ compliance_score }}">{{ compliance_score }}%</div>
+        <p class="panel-copy">Coverage is calculated from compliant control mappings across all active framework requirements.</p>
+    </div>
+    <div class="panel span-4">
+        <div class="panel-head"><h2>Gap Summary</h2><span>Governance attention</span></div>
+        <div class="summary-card"><span>Open Compliance Gaps</span><strong>{{ compliance_gaps }}</strong></div>
+        <p class="panel-copy">Partial, non-compliant, and not-reviewed mappings are highlighted for remediation planning.</p>
+    </div>
+    <div class="panel span-4"><div class="panel-head"><h2>Compliance Status</h2><span>By framework</span></div><canvas id="complianceChart"></canvas></div>
+</section>
+<section class="panel"><div class="table-wrap"><table><thead><tr><th>Framework</th><th>Requirement</th><th>Title</th><th>Control</th><th>Effectiveness</th><th>Status</th></tr></thead><tbody>{% for m in mappings %}<tr><td>{{ m.framework }}</td><td>{{ m.requirement_code }}</td><td>{{ m.requirement_title }}</td><td>{{ m.control_name }}</td><td><span class="badge {{ m.effectiveness|lower }}">{{ m.effectiveness }}</span></td><td><span class="badge status">{{ m.compliance_status }}</span></td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='dashboard.js') }}"></script>{% endblock %}

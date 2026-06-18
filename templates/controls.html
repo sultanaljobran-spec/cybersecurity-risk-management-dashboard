@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="page-header"><div><p class="eyebrow">Controls Library</p><h1>Security Controls</h1></div><button class="button primary" onclick="toggleForm('controlForm')">Add Control</button></header>
+<form class="filters" method="get">
+    <select name="control_type"><option value="">All types</option>{% for v in ['Preventive','Detective','Corrective'] %}<option {{ 'selected' if request.args.get('control_type')==v }}>{{ v }}</option>{% endfor %}</select>
+    <select name="effectiveness"><option value="">All effectiveness</option>{% for v in ['Low','Medium','High'] %}<option {{ 'selected' if request.args.get('effectiveness')==v }}>{{ v }}</option>{% endfor %}</select>
+    <select name="status"><option value="">All statuses</option>{% for v in ['Implemented','Planned','Needs Review'] %}<option {{ 'selected' if request.args.get('status')==v }}>{{ v }}</option>{% endfor %}</select>
+    <button class="button">Filter</button>
+</form>
+<section id="controlForm" class="panel form-panel hidden"><h2>Add Control</h2><form method="post" class="form-grid">
+    <input name="control_name" placeholder="Control name" required><input name="control_owner" placeholder="Control owner" required>
+    <select name="control_type">{% for v in ['Preventive','Detective','Corrective'] %}<option>{{ v }}</option>{% endfor %}</select>
+    <select name="effectiveness">{% for v in ['Low','Medium','High'] %}<option>{{ v }}</option>{% endfor %}</select>
+    <select name="status">{% for v in ['Implemented','Planned','Needs Review'] %}<option>{{ v }}</option>{% endfor %}</select>
+    <textarea name="control_description" placeholder="Control description" required></textarea><button class="button primary">Save Control</button>
+</form></section>
+<section class="panel"><div class="table-wrap"><table><thead><tr><th>Control</th><th>Type</th><th>Owner</th><th>Effectiveness</th><th>Status</th><th>Linked Risks</th><th>Actions</th></tr></thead><tbody>
+{% for c in controls %}<tr><td><strong>{{ c.control_name }}</strong><small>{{ c.control_description }}</small></td><td>{{ c.control_type }}</td><td>{{ c.control_owner }}</td><td><span class="badge {{ c.effectiveness|lower }}">{{ c.effectiveness }}</span><div class="effectiveness-meter {{ c.effectiveness|lower }}"><span></span></div></td><td><span class="badge status">{{ c.status }}</span></td><td><span class="score-chip">{{ c.linked_risks }}</span></td><td class="row-actions"><details><summary>Edit</summary><form method="post" action="{{ url_for('edit_control', control_id=c.control_id) }}" class="mini-form"><input name="control_name" value="{{ c.control_name }}" required><input name="control_owner" value="{{ c.control_owner }}" required><select name="control_type">{% for v in ['Preventive','Detective','Corrective'] %}<option {{ 'selected' if c.control_type==v }}>{{ v }}</option>{% endfor %}</select><select name="effectiveness">{% for v in ['Low','Medium','High'] %}<option {{ 'selected' if c.effectiveness==v }}>{{ v }}</option>{% endfor %}</select><select name="status">{% for v in ['Implemented','Planned','Needs Review'] %}<option {{ 'selected' if c.status==v }}>{{ v }}</option>{% endfor %}</select><textarea name="control_description" required>{{ c.control_description }}</textarea><button class="button primary">Update</button></form></details><form method="post" action="{{ url_for('delete_control', control_id=c.control_id) }}"><button class="icon-danger" title="Delete">Remove</button></form></td></tr>{% endfor %}
+</tbody></table></div></section>
+{% endblock %}
+{% block scripts %}<script>function toggleForm(id){document.getElementById(id).classList.toggle('hidden')}</script>{% endblock %}

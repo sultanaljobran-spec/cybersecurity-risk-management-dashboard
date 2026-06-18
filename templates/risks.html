@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="page-header">
+    <div><p class="eyebrow">Risk Register</p><h1>Enterprise Risk Register</h1></div>
+    <button class="button primary" onclick="toggleForm('riskForm')">Add Risk</button>
+</header>
+<form class="filters" method="get">
+    <input name="q" value="{{ query }}" placeholder="Search risks, owners, descriptions">
+    <select name="severity"><option value="">All severities</option>{% for v in ['Low','Medium','High','Critical'] %}<option {{ 'selected' if filters.severity==v }}>{{ v }}</option>{% endfor %}</select>
+    <select name="status"><option value="">All statuses</option>{% for v in ['Open','In Progress','Mitigated','Accepted','Closed'] %}<option {{ 'selected' if filters.status==v }}>{{ v }}</option>{% endfor %}</select>
+    <select name="department_id"><option value="">All departments</option>{% for d in departments %}<option value="{{ d.department_id }}" {{ 'selected' if filters.department_id|string==d.department_id|string }}>{{ d.department_name }}</option>{% endfor %}</select>
+    <select name="category_id"><option value="">All categories</option>{% for c in categories %}<option value="{{ c.category_id }}" {{ 'selected' if filters.category_id|string==c.category_id|string }}>{{ c.category_name }}</option>{% endfor %}</select>
+    <button class="button">Filter</button>
+</form>
+<section id="riskForm" class="panel form-panel hidden">
+    <h2>Add Risk</h2>
+    <form method="post" class="form-grid">
+        <input name="risk_title" placeholder="Risk title" required>
+        <input name="risk_owner" placeholder="Risk owner" required>
+        <select name="asset_id" required>{% for a in assets_ref %}<option value="{{ a.asset_id }}">{{ a.asset_name }}</option>{% endfor %}</select>
+        <select name="category_id" required>{% for c in categories %}<option value="{{ c.category_id }}">{{ c.category_name }}</option>{% endfor %}</select>
+        <input type="number" name="likelihood" min="1" max="5" placeholder="Likelihood 1-5" required>
+        <input type="number" name="impact" min="1" max="5" placeholder="Impact 1-5" required>
+        <select name="status">{% for v in ['Open','In Progress','Mitigated','Accepted','Closed'] %}<option>{{ v }}</option>{% endfor %}</select>
+        <input type="date" name="identified_date" required>
+        <input type="date" name="target_resolution_date" required>
+        <textarea name="risk_description" placeholder="Risk description" required></textarea>
+        <button class="button primary">Save Risk</button>
+    </form>
+</section>
+<section class="panel">
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Risk</th><th>Asset</th><th>Department</th><th>Category</th><th>Score</th><th>Severity</th><th>Status</th><th>Owner</th><th>Target</th><th>Actions</th></tr></thead>
+            <tbody>{% for r in risks %}<tr>
+                <td><strong>{{ r.risk_title }}</strong><small>{{ r.risk_description }}</small></td>
+                <td>{{ r.asset_name }}</td><td>{{ r.department_name }}</td><td>{{ r.category_name }}</td>
+                <td>{{ r.inherent_score }}</td><td><span class="badge {{ r.severity|lower }}">{{ r.severity }}</span></td>
+                <td><span class="badge status">{{ r.status }}</span></td><td>{{ r.risk_owner }}</td><td>{{ r.target_resolution_date }}</td>
+                <td class="row-actions">
+                    <details>
+                        <summary>Edit</summary>
+                        <form method="post" action="{{ url_for('edit_risk', risk_id=r.risk_id) }}" class="mini-form">
+                            <input name="risk_title" value="{{ r.risk_title }}" required>
+                            <input name="risk_owner" value="{{ r.risk_owner }}" required>
+                            <select name="asset_id">{% for a in assets_ref %}<option value="{{ a.asset_id }}" {{ 'selected' if a.asset_id==r.asset_id }}>{{ a.asset_name }}</option>{% endfor %}</select>
+                            <select name="category_id">{% for c in categories %}<option value="{{ c.category_id }}" {{ 'selected' if c.category_id==r.category_id }}>{{ c.category_name }}</option>{% endfor %}</select>
+                            <input type="number" name="likelihood" min="1" max="5" value="{{ r.likelihood }}" required>
+                            <input type="number" name="impact" min="1" max="5" value="{{ r.impact }}" required>
+                            <select name="status">{% for v in ['Open','In Progress','Mitigated','Accepted','Closed'] %}<option {{ 'selected' if r.status==v }}>{{ v }}</option>{% endfor %}</select>
+                            <input type="date" name="identified_date" value="{{ r.identified_date }}" required>
+                            <input type="date" name="target_resolution_date" value="{{ r.target_resolution_date }}" required>
+                            <textarea name="risk_description" required>{{ r.risk_description }}</textarea>
+                            <button class="button primary">Update</button>
+                        </form>
+                    </details>
+                    <form method="post" action="{{ url_for('delete_risk', risk_id=r.risk_id) }}"><button class="icon-danger" title="Delete">Delete</button></form>
+                </td>
+            </tr>{% endfor %}</tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}
+{% block scripts %}<script>function toggleForm(id){document.getElementById(id).classList.toggle('hidden')}</script>{% endblock %}

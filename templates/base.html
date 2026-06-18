@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Cybersecurity Risk Management Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <aside class="sidebar" id="sidebar">
+        <div class="brand">
+            <span class="brand-mark">CC</span>
+            <div>
+                <strong>CyberRisk Command</strong>
+                <small>Enterprise GRC Platform</small>
+            </div>
+        </div>
+        <button class="nav-toggle" type="button" onclick="document.body.classList.toggle('nav-collapsed')" title="Toggle navigation">|||</button>
+        <nav class="primary-nav">
+            {% for endpoint, label, icon in [('dashboard','Dashboard','DB'),('risks','Risk Register','RK'),('assets','Assets','AS'),('controls','Controls','CT'),('mitigation','Mitigation','MT'),('compliance','Compliance','CP'),('incidents','Incidents','IR'),('reports','Reports','RP')] %}
+            <a class="{{ 'active' if active_page == endpoint else '' }}" href="{{ url_for(endpoint) }}" title="{{ label }}">
+                <span class="nav-icon">{{ icon }}</span>
+                <span class="nav-label">{{ label }}</span>
+            </a>
+            {% endfor %}
+        </nav>
+        <div class="sidebar-footer">
+            <span class="status-dot"></span>
+            <div>
+                <strong>Security Status</strong>
+                <small>Monitored</small>
+            </div>
+        </div>
+    </aside>
+    <main class="main">
+        <section class="topbar">
+            <div>
+                <p class="eyebrow">Enterprise Cyber Risk Command Center</p>
+                <h1>Cybersecurity Risk Management Dashboard</h1>
+            </div>
+            <div class="topbar-actions">
+                <div class="status-pill"><span class="status-dot"></span> Operational</div>
+                <div class="refresh-pill">Last refresh: {{ last_refresh }}</div>
+                <a class="button primary" href="{{ url_for('reports') }}">Export Center</a>
+            </div>
+        </section>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="flash-wrap">
+            {% for category, message in messages %}
+            <div class="flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </main>
+    {% block scripts %}{% endblock %}
+</body>
+</html>
